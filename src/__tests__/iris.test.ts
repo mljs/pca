@@ -95,6 +95,21 @@ describe('iris dataset', () => {
 
     expect(inv.to2DArray()).toBeDeepCloseTo(input);
   });
+  it('restores excluded constant features when inverting scaled data', () => {
+    const dataset = iris.map((row) => [1, ...row, 2, 3]);
+    const model = new PCA(dataset, { scale: true, ignoreZeroVariance: true });
+    const serialized = JSON.stringify(model.toJSON());
+    const loaded = PCA.load(JSON.parse(serialized));
+    const input = dataset.slice(0, 5);
+
+    for (const fitted of [model, loaded]) {
+      const scores = fitted.predict(input);
+      expect(scores.columns).toBe(4);
+      expect(fitted.invert(scores).to2DArray()).toBeDeepCloseTo(input);
+      expect(fitted.predict(input).to2DArray()).toEqual(scores.to2DArray());
+    }
+  });
+
   it('inverting not scaled', () => {
     const dataset = [
       [1, 2, 3],
