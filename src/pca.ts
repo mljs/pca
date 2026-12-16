@@ -194,6 +194,14 @@ export class PCA {
     if (this.center) {
       if (this.scale) {
         inverse.mulRowVector(this.stdevs as number[]);
+        // Exclusions use the indices at removal time. Undo them in reverse
+        // order with centered zeros so adding the means restores constants.
+        for (let i = this.excludedFeatures.length - 1; i >= 0; i--) {
+          inverse.addColumn(
+            this.excludedFeatures[i],
+            new Array(inverse.rows).fill(0),
+          );
+        }
       }
       inverse.addRowVector(this.means as number[]);
     }
