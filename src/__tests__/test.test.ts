@@ -2,6 +2,24 @@ import { describe, it, expect } from 'vitest';
 
 import { PCA } from '../pca';
 
+it('NIPALS returns sample variances and standard deviations (issue #43)', () => {
+  const data = [
+    [1, 2],
+    [3, 3],
+    [5, 7],
+    [7, 8],
+  ];
+  const pca = new PCA(data, { method: 'NIPALS' });
+  const variances = [15.06786777039151, 0.2654655629418274];
+
+  expect(pca.getEigenvalues()).toEqual(
+    variances.map((value) => expect.closeTo(value, 10)),
+  );
+  expect(pca.getStandardDeviations()).toEqual(
+    variances.map((value) => expect.closeTo(Math.sqrt(value), 10)),
+  );
+});
+
 describe('PCA algorithm', () => {
   const testDataset = [
     [3.38156266663556, 3.38911268489207],

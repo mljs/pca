@@ -168,13 +168,23 @@ describe('iris dataset and nipals', () => {
     expect(m.sub(Matrix.eye(4, 4)).sum()).toBe(0);
   });
 
-  it('eigenvalues', () => {
-    const eigenvalues = pca.getEigenvalues();
-    expect(eigenvalues.map((x) => Math.sqrt(x))).toBeDeepCloseTo(
-      [20.853205, 11.67007, 4.676192, 1.756847],
-      6,
-    );
-  });
+  it.each([false, true])(
+    'matches SVD and covarianceMatrix for all components with scale=%s',
+    (scale) => {
+      const nipals = new PCA(iris, { method: 'NIPALS', scale, nCompNIPALS: 4 });
+      for (const method of ['SVD', 'covarianceMatrix'] as const) {
+        const reference = new PCA(iris, { method, scale });
+        expect(nipals.getEigenvalues()).toBeDeepCloseTo(
+          reference.getEigenvalues(),
+          8,
+        );
+        expect(nipals.getStandardDeviations()).toBeDeepCloseTo(
+          reference.getStandardDeviations(),
+          8,
+        );
+      }
+    },
+  );
 
   it('scores', () => {
     const scores = pca.predict(iris);
@@ -182,11 +192,10 @@ describe('iris dataset and nipals', () => {
     expect(scores.get(0, 1)).toBeCloseTo(0.478423832, 6);
   });
 
-  it('scores may be scaled', () => {
+  it('scores have unit variance after dividing by their standard deviations', () => {
     const scores = pca.predict(iris);
-    const eigenvalues = pca.getStandardDeviations();
-    const scaledScores = scores.divRowVector(eigenvalues);
-    expect(scaledScores.get(0, 0)).toBeCloseTo(-0.1082392451, 6);
+    const scaledScores = scores.divRowVector(pca.getStandardDeviations());
+    expect(scaledScores.variance('column')).toBeDeepCloseTo([1, 1, 1, 1], 8);
   });
 
   it('X may be recomputed', () => {
@@ -217,9 +226,9 @@ describe('iris dataset and nipals default nCompNIPALS', () => {
     isCovarianceMatrix: false,
   });
 
-  it('eigenvalues', () => {
+  it('standard deviations of the first two components', () => {
     const sd = pca.getStandardDeviations();
-    expect(sd).toBeDeepCloseTo([20.853205, 11.67007], 6);
+    expect(sd).toBeDeepCloseTo([1.708361, 0.956049], 6);
   });
 
   it('prediction', () => {
