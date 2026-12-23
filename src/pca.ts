@@ -325,7 +325,7 @@ export class PCA {
       const dc = new NIPALS(x);
 
       this.U.setRow(i, dc.w.transpose());
-      this.S.push(dc.s.get(0, 0) ** 2);
+      this.S.push(dc.s.get(0, 0) ** 2 / (dataset.rows - 1));
 
       x = dc.xResidual;
     }
